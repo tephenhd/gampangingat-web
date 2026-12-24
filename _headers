@@ -37,6 +37,11 @@
 /art/*
   Cache-Control: public, max-age=2592000
 
+# The object on the stage (own 3D renderer), asked for once the page is up. An hour, so it
+# never runs long against a newer page.
+/tiga.js
+  Cache-Control: public, max-age=3600
+
 # The hari besar decorations. Fetched only on the day itself, so an hour is plenty and a
 # correction still reaches people that same day.
 /hari.js
