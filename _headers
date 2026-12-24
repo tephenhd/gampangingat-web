@@ -19,15 +19,28 @@
 /artifact.html
   X-Robots-Tag: noindex
 
-# The two display-font weights. Content-addressed by name and never edited in
-# place — a new cut would ship under a new filename — so cache them for a year.
-# They used to be base64 inside the HTML, where they were 34 KB of every single
-# page load and could never be cached separately.
+# The site's typeface, one variable file. Content-addressed by name and never edited in
+# place — a new cut would ship under a new filename — so cache it for a year.
+/archivo-gi.woff2
+  Cache-Control: public, max-age=31536000, immutable
+
+# The previous typeface. Nothing on the site loads it any more; the poster and Instagram
+# renderers copy these two files out of this repo, so they stay.
 /nsn-400.woff2
   Cache-Control: public, max-age=31536000, immutable
 
 /nsn-700.woff2
   Cache-Control: public, max-age=31536000, immutable
+
+# The pictures: every one is an overlay with the paint left out. A month, and a changed
+# picture ships under a new name.
+/art/*
+  Cache-Control: public, max-age=2592000
+
+# The hari besar decorations. Fetched only on the day itself, so an hour is plenty and a
+# correction still reaches people that same day.
+/hari.js
+  Cache-Control: public, max-age=3600
 
 /og.png
   Cache-Control: public, max-age=604800
