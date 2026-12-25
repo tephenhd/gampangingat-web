@@ -24,16 +24,16 @@ function num(s){ return String(s).replace(/\{(\w)\}/g, function(_,k){ return N[k
 
 /* t: the greeting in id, en, zh, tw, ja ("|" breaks the line on a phone). s: the small line
    over it, Indonesian first, then the one every other language gets. o: what hangs from the
-   top — [picture, side, inset in % of the width, drop under the headline in svh, width at
-   1366, colour]; m: the same on a phone — [picture, inset from the right in %, how far up beside
-   the last line, width, colour]. fx: what the air does. w: something on the wall itself. */
+   top — [picture, side, inset in % of the width, drop under the headline in svh, width on a
+   screen of 1366 by 860, colour]; m: the same on a phone — [picture, inset from the right in %, how far up beside
+   the last line, width, colour]; p: set smaller there by that much, to make the room. fx: what the air does. w: something on the wall itself. */
 var DAY={
- natal:{t:["Selamat|Natal","Merry|Christmas","圣诞|快乐","聖誕|快樂","メリー|クリスマス"],fx:"salju",o:[["bola","L",3.4,1,78,"#A61917"],["bintang","L",13.5,8.5,50,"#FCCC14"],["bola","R",4.2,15,88,"#B8862E"],["bola","R",13.2,3.5,60,"#E21813"],["bintang","R",20.4,10,44,"#FCCC14"]],m:[["bola",3.5,-.40,54,"#A61917"],["bintang",20,-.74,30,"#FCCC14"]]},
+ natal:{t:["Selamat|Natal","Merry|Christmas","圣诞|快乐","聖誕|快樂","メリー|クリスマス"],fx:"salju",o:[["bola","L",4,1.5,80,"#A61917"],["bintang","L",13.5,7,50,"#FCCC14"],["bola","R",4.4,8.5,88,"#B8862E"],["bola","R",13.6,2,60,"#E21813"],["bintang","R",20.8,8,44,"#FCCC14"]],m:[["bola",3.5,-.40,54,"#A61917"],["bintang",20,-.74,30,"#FCCC14"]]},
  tahunbaru:{t:["Selamat|Tahun Baru","Happy|New Year","新年|快乐","新年|快樂","謹賀|新年"],s:["{Y}","{Y}"],fx:"kembang",o:[]},
- imlek:{t:["Selamat Tahun|Baru Imlek","Happy Lunar|New Year","新春|快乐","新春|快樂","旧正月|おめでとう"],s:["{K} Kongzili","{K}"],fx:"emas",o:[["lampion","L",4,1,96,"#A61917"],["lampion","R",5,8,112,"#B8862E"],["lampion","R",16,1,74,"#A61917"]],m:[["lampion",4,-.7,50,"#B8862E"]]},
+ imlek:{t:["Selamat Tahun|Baru Imlek","Happy Lunar|New Year","新春|快乐","新春|快樂","旧正月|おめでとう"],s:["{K} Kongzili","{K}"],fx:"emas",o:[["lampion","L",4,1,96,"#A61917"],["lampion","R",5,5,108,"#B8862E"],["lampion","R",16,1,74,"#A61917"]],m:[["lampion",4,-.7,50,"#B8862E"]]},
  nyepi:{t:["Selamat Hari|Raya Nyepi","Nyepi, day|of silence","静居日","靜居日","ニュピ"],s:["Tahun Baru Saka {S}","Saka {S}"],w:"langit"},
- fitri:{t:["Selamat|Idulfitri","Eid|Mubarak","开斋节|快乐","開齋節|快樂","イード|ムバラク"],s:["Mohon maaf lahir dan batin","{H} H"],w:"bintang",o:[["ketupat","L",4,1,92,"#84BA28"],["ketupat","L",14.4,7,62,"#FCCC14"],["ketupat","R",5,9,104,"#FCCC14"],["ketupat","R",16,1.5,72,"#84BA28"]],m:[["ketupat",4,-.66,50,"#FCCC14"]]},
- adha:{t:["Selamat|Iduladha","Eid al-Adha|Mubarak","古尔邦节|快乐","古爾邦節|快樂","イード・|アル＝アドハー"],s:["{H} H","{H} H"],w:"bintang",o:[["lentera","L",4.4,1,84,"#1E7A5E"],["bintang","L",15,8,42,"#FCCC14"],["bulan","R",5,5,112,"#B8862E"],["lentera","R",17.4,1,58,"#1E7A5E"]],m:[["bulan",4,-.6,54,"#FCCC14"]]},
+ fitri:{t:["Selamat|Idulfitri","Eid|Mubarak","开斋节|快乐","開齋節|快樂","イード|ムバラク"],s:["Mohon maaf lahir dan batin","{H} H"],w:"bintang",o:[["ketupat","L",4,1,92,"#84BA28"],["ketupat","L",14.4,7,62,"#FCCC14"],["ketupat","R",5,5,100,"#FCCC14"],["ketupat","R",16,1.5,72,"#84BA28"]],m:[["ketupat",4,-.66,50,"#FCCC14"]]},
+ adha:{t:["Selamat|Iduladha","Eid al-Adha|Mubarak","古尔邦节|快乐","古爾邦節|快樂","イード・|アル＝アドハー"],s:["{H} H","{H} H"],w:"bintang",o:[["lentera","L",4.4,1,84,"#1E7A5E"],["bintang","L",15,8,42,"#FCCC14"],["bulan","R",5,5,112,"#B8862E"],["lentera","R",17.4,1,58,"#1E7A5E"]],m:[["bulan",4,-.6,46,"#FCCC14"]],p:1.2},
  ramadan:{t:["Marhaban|ya Ramadan","Ramadan|Kareem","斋月|吉祥","齋月|吉祥","ラマダン|カリーム"],s:["{H} H","{H} H"],w:"bintang",o:[["lentera","L",4.4,1,88,"#C56A2B"],["bintang","L",15,8,42,"#FCCC14"],["bulan","R",5,5,112,"#FCCC14"],["lentera","R",17.4,1,60,"#B8862E"]],m:[["lentera",4,-.66,46,"#C56A2B"]]},
  isra:{t:["Isra Mikraj|Nabi Muhammad|SAW","Isra|and Miraj","登霄节","登霄節","イスラーと|ミウラージュ"],s:["27 Rajab {H} H","{H} H"],w:"bintang",o:[["bulan","R",5,3,124,"#FCCC14"],["bintang","L",5,4,56,"#B8862E"],["bintang","L",15,1,40,"#FCCC14"]],m:[["bulan",4,-.6,54,"#FCCC14"]]},
  muharram:{t:["Selamat Tahun|Baru Islam","Islamic|New Year","伊斯兰|新年","伊斯蘭|新年","イスラム暦|新年"],s:["1 Muharam {H} H","{H} H"],w:"bintang",o:[["bulan","R",5,3,124,"#FCCC14"],["bintang","L",5,4,56,"#B8862E"],["bintang","L",15,1,40,"#FCCC14"]],m:[["bulan",4,-.6,54,"#FCCC14"]]},
@@ -42,8 +42,8 @@ var DAY={
  paskah:{t:["Selamat|Paskah","Happy|Easter","复活节|快乐","復活節|快樂","イースター|おめでとう"],w:"cahaya"},
  kenaikan:{t:["Kenaikan|Yesus Kristus","Ascension|Day","耶稣|升天节","耶穌|升天節","キリスト|昇天祭"],w:"cahaya"},
  waisak:{t:["Selamat|Waisak","Happy|Vesak","卫塞节|快乐","衛塞節|快樂","ウェーサーカ|祭"],s:["{B} BE","{B} BE"],fx:"lentera",w:"bintang"},
- kartini:{t:["Selamat|Hari Kartini","Kartini|Day","卡蒂尼日","卡蒂尼日","カルティニ|の日"],fx:"kelopak",o:[["melati","L",5,-2,72],["melati","L",14,-5,56],["melati","R",5,-1,80],["melati","R",15,-5,58]],m:[["melati",5,-1,30]]},
- ibu:{t:["Selamat|Hari Ibu","Mother's|Day","母亲节|快乐","母親節|快樂","母の日"],fx:"kelopak",o:[["melati","L",5,-2,72],["melati","L",14,-5,56],["melati","R",5,-1,80],["melati","R",15,-5,58]],m:[["melati",5,-1,30]]},
+ kartini:{t:["Selamat|Hari Kartini","Kartini|Day","卡蒂尼日","卡蒂尼日","カルティニ|の日"],fx:"kelopak",o:[["melati","L",5,-6,66],["melati","L",14,-8,54],["melati","R",5,-4,76],["melati","R",15,-8,56]],m:[["melati",5,-1,30]]},
+ ibu:{t:["Selamat|Hari Ibu","Mother's|Day","母亲节|快乐","母親節|快樂","母の日"],fx:"kelopak",o:[["melati","L",5,-6,66],["melati","L",14,-8,54],["melati","R",5,-4,76],["melati","R",15,-8,56]],m:[["melati",5,-1,30]]},
  buruh:{t:["Selamat|Hari Buruh","Happy|Labour Day","劳动节|快乐","勞動節|快樂","メーデー"]},
  surabaya:{t:["Dirgahayu|Surabaya","Happy birthday,|Surabaya","生日快乐，|泗水","生日快樂，|泗水","スラバヤ市|誕生日"],s:["Hari jadi ke-{U}","1293 – {Y}"],fx:"kertas"},
  pancasila:{t:["Selamat Hari|Lahir Pancasila","Pancasila|Day","建国五项|原则日","建國五項|原則日","パンチャシラ|の日"],s:["1 Juni {Y}","{Y}"],fx:"kertas"},
@@ -62,15 +62,15 @@ var STOP=["Hentikan animasi","Stop the animation","停止动画","停止動畫",
 var css=document.createElement("style"); css.textContent=
 '.hb-ok .hl{animation:none}.st.hb{--hw:var(--hwp)}@media(min-width:980px){.st.hb{--hw:var(--hwd)}}'+
 '.hb-t{position:relative}.hb-t small{display:block;font-size:clamp(16px,1.45vw,21px);font-weight:600;letter-spacing:-.012em;line-height:1.2;word-spacing:.05em;padding-bottom:.35em}.hb-t.satu span{display:inline-block!important}'+
-'.h1k{font-size:21px;font-weight:640;letter-spacing:-.036em;line-height:1.08;margin-bottom:9px;text-wrap:balance}.h1k:lang(zh),.h1k:lang(ja){letter-spacing:0;word-spacing:-.24em;line-height:1.25}@media(min-width:1500px){.h1k{font-size:22px}}'+
+'.h1k{font-size:21px;font-weight:640;letter-spacing:-.036em;line-height:1.08;margin-bottom:9px;text-wrap:balance}.h1k:lang(zh),.h1k:lang(ja){letter-spacing:0;word-spacing:-.24em;line-height:1.25}.h1k span{white-space:nowrap}'+
 '.st.hb .obj{margin-top:calc(var(--hs)*-.34)}@media(min-width:980px){.hb-t small{text-align:center}.st.hb .obj{margin-top:calc(var(--hs)*-.14)}}'+
 '.st>.hb-w,.st>.hb-o{position:absolute;z-index:1;pointer-events:none}.hb-w{inset:0}'+
 '.hb-o{top:0;transform-origin:50% 0}.hb-o>i{position:absolute;left:50%;top:0;height:100%;width:1.4px;margin-left:-.7px;background:linear-gradient(transparent 62px,color-mix(in srgb,var(--on) 50%,transparent) 150px)}.hb-o .a3{position:absolute;left:0;top:calc(100% - 2px);width:100%}.hb-o .a3:not([style*="--k"])::before{content:none}'+
 '.hb-gerak .hb-o{animation:ayun 5.2s ease-in-out infinite alternate}@keyframes ayun{from{transform:rotate(-1.6deg)}to{transform:rotate(1.6deg)}}'+
 '.hb-api{position:absolute;inset:0;width:100%;height:100%}.hb-air{position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-events:none}'+
 '.st>.hb-caps{position:absolute;left:0;top:0;z-index:2;pointer-events:none}'+
-'.hb-stop{width:42px;height:42px;border-radius:99px;display:grid;place-items:center;flex:none}.hb-stop::before{content:"";width:12px;height:13px;background:linear-gradient(90deg,currentColor 4px,transparent 4px 8px,currentColor 8px)}.hb-stop[aria-pressed="true"]::before{background:currentColor;clip-path:polygon(8% 0,100% 50%,8% 100%)}'+
-'.st>.hb-stop{grid-area:2/1/3/3;align-self:end;justify-self:start;z-index:4;background:var(--soft)}@media(hover:hover){.hb-stop:hover{background:color-mix(in srgb,currentColor 12%,transparent)}}'+
+'.hb-stop{width:44px;height:44px;border-radius:99px;display:grid;place-items:center;flex:none}.hb-stop::before{content:"";width:12px;height:13px;background:linear-gradient(90deg,currentColor 4px,transparent 4px 8px,currentColor 8px)}.hb-stop[aria-pressed="true"]::before{background:currentColor;clip-path:polygon(8% 0,100% 50%,8% 100%)}'+
+'@media(hover:hover){.hb-stop:hover{background:color-mix(in srgb,currentColor 12%,transparent)}}'+
 '.hb-star{animation:kerlip 4s ease-in-out infinite alternate}@keyframes kerlip{from{opacity:.25}to{opacity:1}}'+
 '.hb-lan{position:absolute;bottom:-20%;animation:naikl linear infinite;filter:drop-shadow(0 0 14px rgba(255,170,70,.7))}@keyframes naikl{to{transform:translate(var(--dx),-118svh) rotate(4deg)}}'+
 'html:not(.hb-gerak) .hb-star,html:not(.hb-gerak) .hb-lan{animation-play-state:paused}';
@@ -88,7 +88,9 @@ function say(l){
   /* how wide it is, in its own ems: the stylesheet does the rest */
   tx.style.fontSize="100px"; tx.classList.add("satu"); [].forEach.call(tx.querySelectorAll("span"),function(s){ b=s.getBoundingClientRect().width/100; w.push(b); n+=b; big=Math.max(big,b); });
   sp=i>1?.02:.16; n+=(w.length-1)*sp; tx.style.fontSize=""; var satu=innerWidth>=980 || n<4.5 || innerHeight<=500 && innerWidth>innerHeight; tx.classList.toggle("satu", satu);
-  st.style.setProperty("--hwd",(n+.12).toFixed(2)); st.style.setProperty("--hwp",((satu?n:big)+.06).toFixed(2));
+  st.style.setProperty("--hwd",(n+.12).toFixed(2)); st.style.setProperty("--hwp",((satu?n:big*(day.p||1))+.06).toFixed(2));
+  /* and on a phone how tall, so that the first screen still ends under the tins */
+  if(innerWidth<980){ b=getComputedStyle(tx); st.style.setProperty("--hlh",(tx.offsetHeight-parseFloat(b.paddingTop)-parseFloat(b.fontSize)*.34).toFixed(0)+"px"); }
   gantung(); if(stop) label(); if(caps) caps(1); settle();
 }
 /* measured once things have settled: a new language, a font, a turned phone, the entrance over */
@@ -115,7 +117,7 @@ function gantung(){
     var muat=a.right-z.right-a.width*m[1]/100-m[3]>10; e.style.height=Math.round(muat ? z.top-a.top+z.height*(1+m[2]) : b.bottom-a.top+i*14-2)+"px"; }
 }
 if(innerWidth<980) (day.m||[]).forEach(function(o,i){ hang(o[0],"R",o[1],"0px",o[3]+"px",o[4],i); });
-else (day.o||[]).forEach(function(o,i){ hang(o[0],o[1],o[2],"calc(var(--nav) + var(--hs)*1.04 + "+(o[3]+1)+"svh)","clamp("+(o[4]*.74).toFixed(0)+"px,"+(o[4]/13.66).toFixed(2)+"vw,"+(o[4]*1.4).toFixed(0)+"px)",o[5],i); });
+else (day.o||[]).forEach(function(o,i){ hang(o[0],o[1],o[2],"calc(var(--nav) + var(--hs)*1.04 + "+(o[3]+1)+"svh)","clamp("+(o[4]*.62).toFixed(0)+"px,min("+(o[4]/13.66).toFixed(2)+"vw,"+(o[4]/8.6).toFixed(2)+"svh),"+(o[4]*1.4).toFixed(0)+"px)",o[5],i); });
 
 /* ---------- on the wall ---------- behind everything, under the light */
 var latar=el("div","hb-w"); latar.setAttribute("aria-hidden","true"); st.insertBefore(latar, st.querySelector(".st-g"));
@@ -202,9 +204,9 @@ if(window.giPanggung) window.giHari3(window.giPanggung);
 var caps=null;
 if(id==="natal"){
   var TILE="url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='46' viewBox='0 0 900 46'%3E%3Cpath fill='%23000' fill-opacity='.16' d='M0 0V21C30 21 34 37 74 36S118 20 152 22s36 21 78 21 50-22 88-23 38 14 72 14 40-13 76-12 34 21 78 20 46-22 84-22 34 15 70 14 38-15 74-13 36 17 70 16 34-17 58-16V0Z'/%3E%3Cpath fill='%23F1F6FA' d='M0 0V17C30 17 34 33 74 32S118 16 152 18s36 21 78 21 50-22 88-23 38 14 72 14 40-13 76-12 34 21 78 20 46-22 84-22 34 15 70 14 38-15 74-13 36 17 70 16 34-17 58-16V0Z'/%3E%3Cpath fill='none' stroke='%23B4C8D9' stroke-width='3.4' d='M0 16C30 16 34 32 74 31S118 15 152 17s36 21 78 21 50-22 88-23 38 14 72 14 40-13 76-12 34 21 78 20 46-22 84-22 34 15 70 14 38-15 74-13 36 17 70 16 34-17 58-16'/%3E%3C/svg%3E\")";
-  css.textContent+='.agen,.kontak{position:relative;overflow:clip}.agen::before,.kontak::before,.ub-j::before,.ub-a::before{content:"";position:absolute;z-index:2;left:-6px;right:-6px;top:-1px;height:46px;background:'+TILE+' 0 0/900px 46px repeat-x;pointer-events:none}'+
-    '.kontak::before{background-position:-340px 0}.ub-j::before,.ub-a::before{height:30px;background-size:587px 30px}.ub-a::before{background-position:-210px 0}'+
-    '.hb-gerak .agen::before,.hb-gerak .kontak::before,.hb-gerak .ub-j::before,.hb-gerak .ub-a::before{animation:tumpuk 18s cubic-bezier(.2,.6,.3,1) both}@keyframes tumpuk{from{transform:translateY(-34px)}to{transform:none}}';
+  css.textContent+='.agen,.kontak{position:relative;overflow:clip}.agen::before,.kontak::before,.foto::before{content:"";position:absolute;z-index:2;left:-6px;right:-6px;top:-1px;height:46px;background:'+TILE+' 0 0/900px 46px repeat-x;pointer-events:none}'+
+    '.kontak::before{background-position:-340px 0}.foto::before{background-position:-150px 0}'+
+    '.hb-gerak :is(.agen,.kontak,.foto)::before{animation:tumpuk 18s cubic-bezier(.2,.6,.3,1) both}@keyframes tumpuk{from{transform:translateY(-34px)}to{transform:none}}';
   var cc=el("canvas","hb-caps"), run2=[], grow=calm?1:0; cc.setAttribute("aria-hidden","true"); st.insertBefore(cc, tx.nextSibling);
   caps=function(wipe){
     if(wipe){ run2=[]; layCaps(); return; }
@@ -251,8 +253,8 @@ function label(){ var i=Math.max(0,L.indexOf(lang)), s=(diam?GO:STOP)[i]; stop.s
 if(moves){
   try{ diam=localStorage.getItem(KEY)===R.getAttribute("data-day"); }catch(e){}
   stop=el("button","hb-stop"); stop.type="button";
-  /* the snow falls over the whole page, so the button that stops it stays in the bar; a phone's bar is full */
-  var nav=document.getElementById("thmbar"); if(innerWidth<980 || !nav) st.appendChild(stop); else nav.parentNode.insertBefore(stop,nav);
+  /* the snow falls over the whole page, so the button that stops it is in the bar, which stays */
+  var nav=document.querySelector(".nav .lang"); if(nav) nav.parentNode.insertBefore(stop,nav); else st.appendChild(stop);
   var set=function(){ stop.setAttribute("aria-pressed",diam); R.classList.toggle("hb-gerak",!diam); if(cv) cv.style.display=diam?"none":""; label(); run(); if(diam && caps){ grow=1; layCaps(); } };
   stop.addEventListener("click", function(){ diam=!diam; try{ if(diam) localStorage.setItem(KEY,R.getAttribute("data-day")); else localStorage.removeItem(KEY); }catch(e){} set(); });
   document.addEventListener("visibilitychange", function(){ if(document.hidden){ cancelAnimationFrame(raf); raf=0; } else run(); });

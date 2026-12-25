@@ -1,11 +1,10 @@
-/* tiga.js — the object on the stage at gampang-ingat.com.
+/* tiga.js — the truck on the stage at gampang-ingat.com.
 
-   A small renderer of its own, no library: the things our paint goes on (a truck with its cab
-   and box as two paints, a pickup, a lathe, a wheel, a gate), each written as a formula
-   (nothing is downloaded), standing in a painted studio. The paint on them is always the exact
-   catalogue colour, and a metallic, a candy or a hammertone behaves like one when it turns.
-   Loaded after the page; without WebGL 2 the page shows a still picture instead. The same file
-   runs as a worker, where the shapes are worked out. Frames are drawn only when something moves. */
+   A small renderer of its own, no library. The truck is written as a formula (nothing is
+   downloaded): its cab and its box are two paints, and each is always the exact catalogue
+   colour; a metallic or a candy behaves like one when it turns. Loaded after the page; without
+   WebGL 2 the page shows a still picture instead. The same file runs as a worker, where the
+   shape is worked out. Frames are drawn only when something moves. */
 (function(){
 "use strict";
 /* ---------- shapes ---------- everything on the stage is a formula; nothing is downloaded.
@@ -35,10 +34,11 @@ function sil(P,cx,cy){
 }
 
 /* mat: 0 paint, 1 steel, 2 rubber, 3 glass, 4 lamp, 5 red lamp, 6 lining, 8 visor, 9+ a colour of its own */
-function Mesh(){ this.p=[]; this.q=[]; this.m=[]; this.i=[]; this.n=0; }
+/* r: which axle a corner turns with (0 front, 1 rear), 9 for everything that stays put */
+function Mesh(){ this.p=[]; this.q=[]; this.m=[]; this.i=[]; this.n=0; this.r=9; }
 Mesh.prototype.grid=function(f,nu,nv,wu,wv,mat,ao){
   var A=wu?nu:nu+1, B=wv?nv:nv+1, o=this.n, a, b, p;
-  for(a=0;a<A;a++) for(b=0;b<B;b++){ p=f(a/nu,b/nv); this.p.push(p[0],p[1],p[2]); this.q.push(mat||0, ao===undefined?1:(typeof ao==="function"?ao(p,a/nu,b/nv):ao), 9); this.m.push(0,0,0); }
+  for(a=0;a<A;a++) for(b=0;b<B;b++){ p=f(a/nu,b/nv); this.p.push(p[0],p[1],p[2]); this.q.push(mat||0, ao===undefined?1:(typeof ao==="function"?ao(p,a/nu,b/nv):ao), this.r); this.m.push(0,0,0); }
   for(a=0;a<nu;a++) for(b=0;b<nv;b++){ var c=o+a*B+b, d=o+((a+1)%A)*B+b, e=o+a*B+(b+1)%B, g=o+((a+1)%A)*B+(b+1)%B; this.i.push(c,d,e,e,d,g); }
   this.n+=A*B; return this;
 };
@@ -174,7 +174,7 @@ OB.truk=function(m,hari){
     m.kotak([-2.54,.735,.62*s],[.030,.050,.150],.014,6,1); m.kotak([-2.572,.735,.565*s],[.012,.036,.050],.010,5,1); m.kotak([-2.572,.735,.690*s],[.012,.036,.044],.010,A,1.2);
     m.kotak([-1.90,.40,.60*s],[.010,.23,.20],.008,2,.8);
     /* wheels: one in front, two and two behind */
-    roda(m,K.FX,WY,.70,s,.39,0,0); roda(m,RX,WY,.715,s,.39,1,0); m.lathe([[.20,-.10],[.30,-.108,.03],[.382,-.088,.035],[.382,.088,.035],[.30,.108,.045]],44,2,function(p){ return [p[0]+RX,p[2]+WY,(p[1]+.46)*s]; },.5);
+    m.r=0; roda(m,K.FX,WY,.70,s,.39,0,0); m.r=1; roda(m,RX,WY,.715,s,.39,1,0); m.lathe([[.20,-.10],[.30,-.108,.03],[.382,-.088,.035],[.382,.088,.035],[.30,.108,.045]],44,2,function(p){ return [p[0]+RX,p[2]+WY,(p[1]+.46)*s]; },.5); m.r=9;
     m.rod([[-2.46,.70,.30*s],[1.70,.70,.30*s]],.062,8,6,.4,0,.7);
   });
   /* what is between the wheels: a drum of diesel on one side, a tool box on the other */
@@ -213,142 +213,6 @@ OB.truk=function(m,hari){
   var badan=m.n; if(hari) muatan(m,hari,hit);
   return {s:.80,y:0,yaw:-.62,pit:.15,W:6.6,kind:3,dua:1,fit:1,sf:1.1,badan:badan,
     j:new Float32Array([1.245,1.985,K.XW,K.YW,K.LN,.815,.735,.685,1.42,.865,.120,.665,0,K.XB,1.085,K.HW])};
-};
-
-/* ---------- a small old pickup ---------- all of it in one paint */
-OB.pikap=function(m,hari){
-  var K={X0:2.02,XW:1.965,YW:.985,LN:.60,YR:1.80,XB:.34,YB:.40,HW:.79,bow:.12,tum:.12,kr:.30,FX:1.22,WY:.335,AR:.415}, RX=-1.18, WY=K.WY, hit=kabin(m,K), i,
-      xs=function(y,z){ return K.XW-K.LN*(y-K.YW)-K.bow*1.25*z*z; };
-  [1,-1].forEach(function(s){
-    /* square lamps, amber beside them */
-    var h=hit([2.6,.755,.52*s],[-1,0,0]), T=arah([h[0]-.012,.755,.52*s],.10,0,s), b=function(c,q,r,mat,ao){ m.kotak([0,0,0],q,r,mat,ao,function(p){ return T([p[1]+c[0],p[0]+c[1],p[2]+c[2]]); }); };
-    b([0,.010,0],[.022,.078,.128],.016,1,1); b([0,.024,0],[.018,.062,.110],.014,4,1);
-    h=hit([2.6,.755,.715*s],[-1,0,0]); T=arah([h[0]-.004,.755,.715*s],.62,0,s); b([0,.004,0],[.018,.070,.052],.014,16,1.2);
-    h=hit([.72,.905,1.4],[0,0,-1])[2]; m.kotak([.72,.905,(h+.010)*s],[.070,.018,.014],.008,1,1);
-    m.rod(cr([[1.50,1.13,.72*s],[1.55,1.16,.83*s],[1.56,1.20,.90*s]],6),.011,8,2); m.kotak([1.56,1.275,.915*s],[.022,.085,.082],.02,2,1,putar(.18*s));
-    /* rear lamps, mud flap, wheels, the frame */
-    m.kotak([-2.125,.655,.635*s],[.018,.040,.110],.010,5,1); m.kotak([-2.127,.655,.480*s],[.018,.040,.040],.010,16,1.2);
-    m.kotak([-1.62,.33,.62*s],[.008,.17,.13],.006,2,.8);
-    roda(m,K.FX,WY,.655,s,.325,0,0); roda(m,RX,WY,.655,s,.325,0,0);
-    m.rod([[-2.02,.56,.34*s],[1.60,.56,.34*s]],.050,8,6,.4,0,.7);
-  });
-  m.rod([[RX,WY,-.6],[RX,WY,.6]],.045,10,6); m.ball([RX,WY,0],.11,6,.6,9); m.kotak([1.20,.50,0],[.62,.11,.40],.04,6,.5);
-  var B=[[1.66,.445,.835],[1.86,.445,.80],[1.99,.445,.68],[2.055,.445,.42],[2.08,.445,0]]; m.rod(cr(B.concat(B.slice(0,-1).reverse().map(function(p){ return [p[0],p[1],-p[2]]; })),7),.072,20,1,.72,0,1,.50);
-  [[.06,.46],[-.50,-.10]].forEach(function(w){ var a=w[0], b=w[1]; m.rod([[xs(1.015,a)+.020,1.015,a],[xs(1.12,mix(a,b,.36))+.028,1.12,mix(a,b,.36)],[xs(1.34,b)+.020,1.34,b]],.0070,6,2); m.rod([[xs(1.18,b-.17)+.015,1.18,b-.15],[xs(1.50,b+.12)+.015,1.50,b+.12]],.0085,6,2); });
-  /* the flat bed: drop sides of ribbed steel, a hoop behind the cab */
-  var x0=-2.10, x1=.20, xm=(x0+x1)/2, hx=(x1-x0)/2, Z=.80, y0=.745, y1=1.115;
-  m.kotak([xm,.715,0],[hx,.040,Z],.012,0,function(p){ return mix(.6,1,ss(.70,.80,p[1])); });
-  function sisi(L,t){   /* a pressed panel: one long trough in it, hooks on top */
-    m.grid(function(u,v){ var x=mix(-L,L,u), y=mix(y0,y1,v), q=ss(L,L-.09,abs(x))*ss(.0,.10,v-.14)*ss(.0,.10,.86-v); return t([x,y,.022-.024*q]); },40,22,0,0,0,1);
-    m.grid(function(u,v){ return t([mix(-L,L,u),mix(y0,y1,v),-.012]); },2,2,0,0,0,.8);
-    m.kotak([0,0,0],[L+.004,.016,.026],.010,0,1,function(p){ return t([p[0],p[1]+y1+.004,p[2]+.006]); }); m.kotak([0,0,0],[L+.004,.016,.024],.010,0,1,function(p){ return t([p[0],p[1]+y0,p[2]+.006]); });
-    [-1,1].forEach(function(e){ m.kotak([0,0,0],[.018,(y1-y0)/2,.024],.010,0,1,function(p){ return t([p[0]+e*(L-.012),p[1]+(y0+y1)/2,p[2]+.006]); }); });
-  }
-  [1,-1].forEach(function(s){ sisi(hx,function(p){ return [xm+p[0],p[1],(Z+p[2])*s]; }); [-.5,.5].forEach(function(u){ m.rod(cr([[xm+u*hx*1.2-.05,.70,(Z+.012)*s],[xm+u*hx*1.2-.05,.66,(Z+.030)*s],[xm+u*hx*1.2+.05,.66,(Z+.030)*s],[xm+u*hx*1.2+.05,.70,(Z+.012)*s]],5),.008,6,1); }); });
-  sisi(Z,function(p){ return [x0-p[2],p[1],p[0]]; }); m.kotak([x1,(y0+y1)/2,0],[.016,(y1-y0)/2,Z],.010,0,1);
-  m.rod(cr([[x1,.76,-.76],[x1,1.60,-.76],[x1,1.70,-.71],[x1,1.735,-.60],[x1,1.735,0],[x1,1.735,.60],[x1,1.70,.71],[x1,1.60,.76],[x1,.76,.76]],7),.026,12,0); m.rod([[x1,1.42,-.76],[x1,1.42,.76]],.018,10,0); [-.30,.30].forEach(function(z){ m.rod([[x1,1.10,z],[x1,1.735,z]],.018,10,0); });
-  return {s:.92,y:0,yaw:-.62,pit:.15,W:5.6,kind:3,fit:1,sf:1.3,
-    j:new Float32Array([1.030,1.635,K.XW,K.YW,K.LN,.545,.545,.655,1.30,.755,.062,.385,1,K.XB,.880,K.HW])};
-};
-/* ---------- a lathe ---------- what a machine shop paints: castings in one colour, the
-   working parts left bright. Along x, headstock to the left. */
-OB.mesin=function(m){
-  var Y=1.44, i, k=function(c,h,r,mat,ao,t){ m.kotak(c,h,r,mat,ao,t); }, bawah=function(p){ return mix(.62,1,ss(0,.55,p[1])); };
-  function pj(P,y,z,mat,n){ m.lathe(P,n||40,mat,function(p){ return [p[1],y+p[0],z+p[2]]; },1); }              /* turned along x */
-  function dpn(P,x,y,z,mat,n){ m.lathe(P,n||28,mat,function(p){ return [x+p[0],y+p[2],z+p[1]]; },1); }           /* turned towards the viewer */
-  function bola(c){ m.ball(c,.030,2,1,8); }
-  function roda1(x,y,z,r,sb,hx){   /* a handwheel, facing z or (hx) along x */
-    var T=hx?function(a,q,w){ return [x+w*hx,y+sin(a)*q,z+cos(a)*q]; }:function(a,q,w){ return [x+cos(a)*q,y+sin(a)*q,z+w]; }, a;
-    m.rod(Array.apply(0,Array(40)).map(function(_,i){ return T(i/40*2*PI,r,0); }),.017,10,1,1,1,1);
-    for(a=0;a<3;a++) m.rod([T(a*2*PI/3+.5,.02,-.012),T(a*2*PI/3+.5,r,0)],.011,8,1);
-    m.ball(T(0,0,-.006),.034,1,1,8); m.rod([T(sb,r,0),T(sb,r,.030)],.011,8,1); m.rod([T(sb,r,.030),T(sb,r,.115)],function(u){ return .014+.007*sin(u*PI); },10,2);
-  }
-  /* the two feet, a tray between them */
-  k([-1.28,.44,0],[.45,.42,.35],.05,0,bawah); k([1.36,.44,0],[.29,.42,.33],.05,0,bawah);
-  k([-1.28,.46,.352],[.33,.28,.010],.010,0,.95); k([1.36,.46,.332],[.185,.28,.010],.010,0,.95);
-  [[-1.60],[-.96],[1.18],[1.54]].forEach(function(q){ [-.24,.24].forEach(function(z){ m.lathe([[0,0],[.060,0,.01],[.045,.030,.01],[0,.032]],16,6,function(p){ return [q[0]+p[0],p[1],z+p[2]]; }); }); });
-  k([.03,.885,.03],[1.74,.024,.47],.016,0,.9); [.485,-.425].forEach(function(z){ k([.03,.918,z],[1.74,.030,.012],.010,0,1); }); k([1.76,.918,.03],[.012,.030,.46],.010,0,1);
-  /* the bed: a casting with windows, two bright ways on top */
-  k([.33,1.02,0],[1.42,.105,.17],.02,0,.95); [.13,-.13].forEach(function(z){ k([.33,1.138,z],[1.42,.016,.055],.008,1,1); });
-  for(i=0;i<6;i++) k([-.38+i*.36,1.02,.172],[.125,.050,.006],.006,0,.45);
-  /* headstock: gear cover, lid, levers and a plate */
-  k([-1.28,1.42,0],[.46,.34,.34],.075,0,1); k([-1.28,1.775,0],[.38,.020,.27],.016,0,1); k([-1.80,1.22,0],[.075,.56,.36],.06,0,bawah);
-  k([-1.28,1.46,.345],[.36,.215,.010],.010,0,.97); k([-1.10,1.36,.360],[.130,.070,.004],.003,1,1);
-  [[-1.50,1.55,-.6],[-1.28,1.55,.35],[-1.06,1.55,.9]].forEach(function(q){ dpn([[.056,.34],[.056,.385,.010],[.040,.400,.006],[0,.402]],q[0],q[1],0,1); m.rod([[q[0],q[1],.392],[q[0]+sin(q[2])*.135,q[1]+cos(q[2])*.135,.425]],.0115,8,1); bola([q[0]+sin(q[2])*.140,q[1]+cos(q[2])*.140,.426]); });
-  dpn([[.036,.34],[.036,.375,.008],[0,.377]],-1.52,1.32,0,2); dpn([[.036,.34],[.036,.375,.008],[0,.377]],-1.42,1.32,0,5);
-  /* spindle, chuck with three jaws, the bar being turned */
-  pj([[.115,-.84],[.115,-.79,.01],[.235,-.785,.012],[.240,-.60,.012],[.225,-.585,.008],[.070,-.585],[.070,-.57]],Y,0,1,56);
-  for(i=0;i<3;i++) (function(a){ k([0,0,0],[.045,.075,.034],.010,1,1,function(p){ var r=p[1]+.140; return [-.545+p[0],Y+cos(a)*r-sin(a)*p[2],sin(a)*r+cos(a)*p[2]]; }); })(i*2*PI/3+.35);
-  pj([[.062,-.60],[.062,-.16,.004],[.050,-.155,.004],[.050,.60,.006],[.018,.612]],Y,0,1,30);
-  /* carriage: saddle, apron with its wheel, cross slide, tool */
-  k([.16,1.180,.02],[.25,.034,.42],.018,0,1); k([.16,1.010,.445],[.25,.185,.050],.03,0,1);
-  roda1(.02,.985,.545,.115,.7); dpn([[.030,.49],[.030,.520,.006],[0,.522]],.30,1.06,0,1); m.rod([[.30,1.06,.51],[.36,.93,.56]],.0100,8,1); bola([.362,.925,.562]);
-  k([.16,1.238,.03],[.115,.030,.34],.014,0,1); k([.16,1.290,.02],[.085,.026,.15],.012,1,1); k([.16,1.385,.02],[.075,.070,.075],.012,1,.9); m.rod([[.16,1.455,.02],[.16,1.490,.02]],.026,8,1); m.rod([[.16,1.485,.02],[.27,1.530,.09]],.010,8,1); bola([.276,1.532,.093]);
-  m.rod([[.12,1.425,-.02],[.12,1.440,-.085]],.016,6,6,.5); roda1(.16,1.238,.40,.060,2.2);
-  /* tailstock */
-  k([1.16,1.195,0],[.215,.042,.215],.018,0,1); m.field(function(x,y,z){ return smin(rbox(x-1.16,y-1.31,z,.165,.10,.105,.05),smax(hy(y-Y,z)-.118,abs(x-1.16)-.235,.05),.07); },[.86,1.46,1.18,1.60,.24],.022,0);
-  pj([[.0,.612],[.045,.705,.006],[.050,.72,.006],[.050,.93]],Y,0,1,28); pj([[.030,1.38],[.030,1.46]],Y,0,1,16); roda1(1.47,Y,0,.125,1.0,1); m.rod([[1.09,1.545,.03],[1.02,1.65,.09]],.011,8,1); bola([1.017,1.655,.093]);
-  /* lead screw, feed shaft, start rod */
-  [[.985,.335,.021],[.915,.335,.016]].forEach(function(q){ m.rod([[-.86,q[0],q[1]],[1.62,q[0],q[1]]],q[2],12,1); }); k([1.66,.95,.33],[.045,.085,.050],.016,0,1);
-  /* lamp on its bent arm */
-  m.rod(cr([[-.98,1.76,-.24],[-.98,2.02,-.26],[-.82,2.14,-.16],[-.52,2.12,-.02]],10),.014,8,1); m.lathe([[.030,-.05],[.036,.0,.01],[.090,.095,.01],[.084,.095]],26,0,function(p){ return [-.50+p[1]*.62+p[0]*.78,2.11-p[1]*.78+p[0]*.62,p[2]]; });
-  return {s:.98,y:0,yaw:-.52,pit:.17,W:5.0,kind:0,fit:1,sf:1.5};
-};
-/* ---------- a steel truck wheel ---------- pressed, with hand holes you can see through */
-OB.velg=function(m){
-  var T=function(p){ return [p[0],p[2]+1.06,p[1]]; }, i;
-  m.lathe([[.855,-.33],[.865,.05,.03],[.895,.30,.03],[.965,.345,.02],[1.005,.385,.015],[1.03,.365,.015],[1.025,.295,.015],[.955,.245,.03],[.935,-.14,.03],[1.01,-.25,.02],[1.03,-.33,.015],[.99,-.35,.015],[.855,-.33]],148,0,T,function(p){ return .30+.70*ss(-.30,.22,p[2]); });
-  /* the lock ring */
-  m.rod(Array.apply(0,Array(120)).map(function(_,i){ var a=(.03+i/119*.985)*2*PI; return T([.915*cos(a),.318,.915*sin(a)]); }),.017,10,0,1,0,1);
-  function zf(r){ return mix(-.02,.17,ss(.86,.62,r))-.105*ss(.50,.37,r); }
-  /* a ring with n holes: every hole gets a wedge of it, meshed outwards from the hole's edge */
-  function lubang(r0,r1,n,rh,q,ph){
-    var rm=(r0+r1)/2+q;
-    for(i=0;i<n;i++) (function(a0){
-      var w=PI/n, P=function(u,v){ var b=u*2*PI, cx=cos(b), cy=sin(b), ha=w, hr=cy>0?r1-rm:rm-r0, t=min(abs(cx)<1e-4?1e9:ha*rm/abs(cx), abs(cy)<1e-4?1e9:hr/abs(cy)), e=mix(rh,t,v), r=rm+cy*e, a=a0+cx*e/mix(r,rm,v); return [r,a]; };
-      var o=m.n; m.grid(function(u,v){ var p=P(u,v*v*.4+v*.6); return T([p[0]*cos(p[1]),zf(p[0])-.018*pow(1-min(1,v*3.2),2),p[0]*sin(p[1])]); },56,9,1,0,0,1);
-      for(var k=o;k<m.n;k++) if((k-o)%10>2){ var x=m.p[k*3], y=m.p[k*3+1]-1.06, r=hy(x,y), g=(zf(r+.004)-zf(r-.004))/.008; m.m[k*3]=-g*x/r; m.m[k*3+1]=-g*y/r; m.m[k*3+2]=1; }
-      m.grid(function(u,v){ var p=P(u,0); return T([p[0]*cos(p[1]),zf(p[0])-.018-v*.075,p[0]*sin(p[1])]); },40,2,1,0,0,function(p,u,v){ return 1-.65*v; });
-    })(ph+i*2*PI/n);
-  }
-  lubang(.445,.862,10,.082,.005,PI/2); lubang(.205,.445,8,.034,-.015,PI/2+PI/8);
-  m.lathe([[.205,zf(.205)],[.190,zf(.2)+.004,.01],[.176,zf(.2)-.03,.01],[.176,-.06]],72,0,T,function(p){ return .5+.5*ss(-.06,.06,p[2]); });
-  return {s:1.12,y:0,yaw:-.55,pit:.10,W:3.6,kind:0,fit:1,sf:3};
-};
-/* a wrought-iron gate */
-OB.pagar=function(m){
-  var W=1.36, i, s, x, top=function(x){ return 1.62+.30*(1-pow(x/W,2)); };
-  function bar(a,b,r,e){ m.rod([a,b],r,e<1?20:12,0,e,0,1); }
-  [1,-1].forEach(function(s){
-    /* posts */
-    m.rod([[s*(W+.24),0,0],[s*(W+.24),1.92,0]],.088,24,0,.32,0,1);
-    m.lathe([[.0,-.02],[.135,-.02,.01],[.145,.03,.02],[.10,.06,.02],[.052,.075,.02],[.052,.10,.02],[.0,.10]],36,0,function(p){ return [s*(W+.24)+p[0],1.92+p[1],p[2]]; });
-    m.ball([s*(W+.24),2.12,0],.118,0,1,18);
-    m.lathe([[.0,.0],[.17,.0,.01],[.17,.06,.02],[.10,.10,.02],[.0,.10]],36,0,function(p){ return [s*(W+.24)+p[0],p[1],p[2]]; });
-    [.42,1.38].forEach(function(y){ m.lathe([[0,-.07],[.045,-.07,.01],[.045,.07,.01],[0,.07]],20,1,function(p){ return [s*(W+.105)+p[0],y+p[1],p[2]]; }); });
-    bar([s*W,.14,0],[s*W,top(W)+.0,0],.034,.35);
-  });
-  [.16,.60,1.24].forEach(function(y){ m.rod([[-W,y,0],[W,y,0]],.030,20,0,.35,0,1); });
-  m.rod(cr([[-W,1.62,0],[-W*.75,top(W*.75),0],[-W*.5,top(W*.5),0],[-W*.25,top(W*.25),0],[0,1.92,0],[W*.25,top(W*.25),0],[W*.5,top(W*.5),0],[W*.75,top(W*.75),0],[W,1.62,0]],7),.032,20,0,.35);
-  for(i=-5;i<=5;i++){ x=i*W/6; var t=top(x)+.13, mid=abs(i)%2===1;
-    if(mid){ bar([x,.16,0],[x,.60,0],.0175,1); bar([x,1.24,0],[x,t,0],.0175,1); } else bar([x,.16,0],[x,t,0],.0175,1);
-    m.lathe([[.0,-.03],[.030,-.02,.01],[.018,.0,.005],[.046,.055,.03],[.0,.20]],18,0,function(p){ return [x+p[0],t+p[1],p[2]*.7]; });
-    m.lathe([[.0175,-.045],[.033,-.03,.01],[.033,.03,.01],[.0175,.045]],18,0,function(p){ return [x+p[0],.38+p[1],p[2]]; });
-  }
-  /* scrolls between the bars, in mirrored pairs */
-  function spiral(cx,cy,r0,r1,a0,a1,n){ var o=[],k; for(k=0;k<=n;k++){ var u=k/n, r=mix(r0,r1,u), a=mix(a0,a1,u); o.push([cx+cos(a)*r,cy+sin(a)*r,0]); } return o; }
-  for(i=-3;i<3;i++){ var cx=(i*2+1)*W/6; [1,-1].forEach(function(q){
-      var A=spiral(cx+q*.098,1.085,.020,.092,PI*(q>0?-.5:1.5)-q*PI*2.2,PI*(q>0?0:1),34).map(function(p){ return p; });
-      var S=[]; var k, C=[cx+q*.098,1.080], D=[cx+q*.098,.760];
-      for(k=0;k<=30;k++){ var u=k/30, a=mix(-PI*1.9,PI*.42,u), r=mix(.018,.088,u); S.push([C[0]-q*cos(a)*r*1,C[1]+sin(a)*r,0]); }
-      S.push([cx+q*.012,.985,0]); S.push([cx+q*.012,.855,0]);
-      for(k=30;k>=0;k--){ u=k/30; a=mix(-PI*1.9,PI*.42,u); r=mix(.018,.088,u); S.push([D[0]-q*cos(a)*r,D[1]-sin(a)*r,0]); }
-      m.rod(S,.0165,10,0,.7,0,1);
-    });
-    m.lathe([[.020,-.035],[.040,-.03,.01],[.040,.03,.01],[.020,.035]],18,0,function(p){ return [cx+p[0],.920+p[1],p[2]*.8]; });
-  }
-  m.ball([W-.10,.92,.075],.040,1,1,12); m.rod([[W-.10,.92,0],[W-.10,.92,.07]],.014,8,1);
-  return {s:.94, y:0, yaw:-.50, pit:.10, W:4.6, kind:0, fit:1, sf:3};
 };
 /* ---------- what the truck carries on a hari besar ----------
    In the box: floor .95, rail 1.945, x -2.46 to .44, z within .84. The board behind the cab
@@ -465,8 +329,9 @@ function muatan(m,hari,hit){
 /* ---------- the picture ---------- */
 var VS=`#version 300 es
 precision highp float;layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec3 q;
-uniform mat4 M,VP;uniform mat3 R;out vec3 W,N,O,Q,U;
-void main(){vec4 w=M*vec4(p,1.);W=w.xyz;N=R*n;U=n;O=p;Q=q;gl_Position=VP*w;}`;
+uniform mat4 M,VP;uniform mat3 R;uniform float B;out vec3 W,N,O,Q,U;
+void main(){vec3 a=p,b=n;if(q.z<2.){vec2 c=vec2(q.z<.5?1.27:-1.38,.40);mat2 r=mat2(cos(B),sin(B),-sin(B),cos(B));a.xy=r*(p.xy-c)+c;b.xy=r*n.xy;}
+vec4 w=M*vec4(a,1.);W=w.xyz;N=R*b;U=n;O=p;Q=q;gl_Position=VP*w;}`;
 var FS=`#version 300 es
 precision highp float;
 in vec3 W,N,O,Q,U;out vec4 o;
@@ -633,7 +498,7 @@ function Panggung(cv,box){
     gl.uniformMatrix4fv(P2.u.VP,false,mul(VP,[1,0,0,0,0,1,0,0,0,0,1,0,X,0,Z,1])); gl.uniform4f(P2.u.G,cY,sY,o.lo*s+oy-.01,o.W*s*.5); gl.uniform1f(P2.u.D,st.sh); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,o.tex); gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
     gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST);
     gl.useProgram(P1.p); gl.bindVertexArray(o.vao); var u=P1.u, wv=st.wave;
-    gl.uniformMatrix4fv(u.M,false,Mx); gl.uniformMatrix4fv(u.VP,false,VP); gl.uniformMatrix3fv(u.R,false,Rm);
+    gl.uniformMatrix4fv(u.M,false,Mx); gl.uniformMatrix4fv(u.VP,false,VP); gl.uniformMatrix3fv(u.R,false,Rm); if(u.B) gl.uniform1f(u.B,-st.d/s/.39);   /* the wheels turn as far as the truck has come */
     var r2=function(a){ return a[0].concat(a[1]); }; gl.uniform3fv(u.C1,r2(st.c)); gl.uniform3fv(u.C0,r2(wv&&st.c0||st.c)); gl.uniform3fv(u.A1,st.a); gl.uniform3fv(u.A0,wv&&st.a0||st.a); if(u.J) gl.uniform1fv(u.J,o.j||J0); if(u.H) gl.uniform2f(u.H,st.h[0]*st.h[0],st.h[1]*st.h[1]); gl.uniform1i(u.Z,pilih?1:0); gl.uniform3fv(u.E,eye); gl.uniform1fv(u.F1,st.f); gl.uniform1fv(u.F0,wv&&st.f0||st.f); gl.uniform1f(u.S,st.snow); gl.uniform1f(u.L,st.light); gl.uniform2f(u.K,st.kx,st.ky); gl.uniform1i(u.T,o.kind||0);
     if(wv) gl.uniform4f(u.V,wv[0]*D,h-wv[1]*D,wv[2]*D,wv[3]*D); else gl.uniform4f(u.V,0,0,-1,1);
     if(u.PAL) gl.uniform3fv(u.PAL,PAL);
@@ -649,65 +514,56 @@ function Panggung(cv,box){
 /* ---------- what the page talks to ---------- */
 var PAL=new Float32Array([.016,.080,.032, .085,.036,.015, .46,.32,.16, .56,.012,.010, .80,.78,.74, .30,.150,.062, .46,.29,.15, .70,.42,.060, .010,.115,.40, .62,.20,.26, .10,.30,.045, .12,.05,.30]);
 function eo(t){ return 1-Math.pow(1-t,3.4); }
+var SINI=typeof document!=="undefined" && document.currentScript && document.currentScript.src || "/tiga.js";   /* the worker is this same file, of this same version */
 function giTiga(o){
   var P; try{ P=Panggung(o.cv,o.box); }catch(e){ if(window.console) console.warn(String(e).slice(0,300)); } if(!P) return null;
-  var st=P.st, box=o.box, calm=o.calm, siap={}, minta={}, ob=null, want="", mau="", kerja=null, an=null, vy=0, vp=0, drag=null, kx=0, ky=0, beku=null, lama=0, lambat=0, macet=0, hari=o.hari||"", snow=0, hilang=false;
-  function jadi(k,d){ siap[k]=P.load(d); minta[k]=0; if(mau===k) masuk(k); }
-  function buat(k){
-    if(siap[k]||minta[k]) return; minta[k]=1;
-    if(kerja===null) try{ kerja=new Worker("/tiga.js"); kerja.onmessage=function(e){ jadi(e.data.k,e.data.o); }; kerja.onerror=function(){ kerja=false; Object.keys(minta).forEach(function(k){ if(minta[k]) setTimeout(function(){ jadi(k,bentuk(k,hari,o.hemat)); },0); }); }; }catch(e){ kerja=false; }
-    if(kerja) kerja.postMessage([k,hari,o.hemat]); else setTimeout(function(){ jadi(k,bentuk(k,hari,o.hemat)); },0);
-  }
-  /* one leaves, the next arrives: what has wheels drives, the rest are turned in on their stand */
-  function masuk(k){
-    /* until the new one is on, the old one leaves in the paint it had */
-    if(ob && ob!==siap[k] && !beku) beku={c:st.c,f:st.f};
-    mau=k; if(!siap[k]) return buat(k); if(want===k){ if(ob===siap[k]) beku=null; return; } want=k;
-    st.yaw=0; st.pit=0; vy=0;
-    if(calm||!ob&&o.diam){ ob=siap[k]; beku=null; st.x=st.d=st.nod=0; an=null; if(o.siap) o.siap(k); return o.gerak(); }
-    var far=P.wide(siap[k]), old=ob, t0=0, D=old?380:0, roda=siap[k].kind===3, lama=old&&old.kind===3, E=roda?1500:1000;
-    an=function(t){
-      if(!t0) t0=t; var a=t-t0, q;
-      if(a<D){ q=a/D; q=q*q; if(lama) st.d=q*(P.wide(old)+2.4); else st.x=q*(P.wide(old)+1.6); st.yaw=lama?0:q*1.2; return; }
-      if(ob!==siap[k]||!an.i){ ob=siap[k]; beku=null; an.i=1; st.x=st.d=0; if(o.siap) o.siap(k); }
-      a=(a-D)/E; if(a>=1){ st.x=st.d=st.nod=st.yaw=0; an=null; return; }
-      q=eo(a);
-      if(roda){ st.d=-(1-q)*(far+3); st.nod=-.030*Math.sin(Math.min(1,Math.max(0,(a-.42)/.58))*PI)*(1-a*.35); }
-      else { st.x=-(1-q)*(far+1.2); st.yaw=-(1-q)*2.6; }
-    };
+  var st=P.st, box=o.box, calm=o.calm, ob=null, kerja=null, an=null, v=0, vp=0, drag=null, pulang=false, kx=0, ky=0, lama=0, lambat=0, macet=0, hari=o.hari||"", snow=0, hilang=false;
+  function jadi(d){ if(ob) return; ob=P.load(d); masuk(); }
+  function sini(){ setTimeout(function(){ jadi(bentuk("truk",hari,o.hemat)); },0); }
+  try{ kerja=new Worker(SINI); kerja.onmessage=function(e){ jadi(e.data); kerja.terminate(); }; kerja.onerror=sini; kerja.postMessage([hari,o.hemat]); }catch(e){ sini(); }
+  /* it drives in from the left, its wheels turning, and dips on its springs when it stops */
+  function masuk(){
+    if(o.siap) o.siap();
+    if(!calm && !o.diam){
+      var t0=0, far=o.cv.clientWidth/Math.max(1,Math.min(box._w/ob.bw,box._h/ob.bh))*.62+3;
+      an=function(t){ if(!t0) t0=t; var a=(t-t0)/1650; if(a>=1){ st.d=st.nod=0; an=null; if(o.sampai) o.sampai(); return; }
+        st.d=-(1-eo(a))*far; st.nod=-.030*Math.sin(Math.min(1,Math.max(0,(a-.42)/.58))*PI)*(1-a*.35); };
+    } else if(o.sampai) o.sampai();
     o.gerak();
   }
-  P.wide=function(b){ return o.cv.clientWidth/Math.max(1,Math.min(box._w/b.bw,box._h/b.bh))*.62; };
-  box.addEventListener("pointerdown",function(e){ if(e.button) return; drag={x:e.clientX,y:e.clientY,t:e.timeStamp,t0:e.timeStamp,s:0,id:e.pointerId}; vy=0; try{ box.setPointerCapture(e.pointerId); }catch(x){} box.classList.add("pegang"); if(an&&an.i){ an=null; st.x=st.d=st.nod=0; } });
-  box.addEventListener("pointermove",function(e){ if(!drag||e.pointerId!==drag.id) return; var dx=e.clientX-drag.x, dy=e.clientY-drag.y, dt=Math.max(1,e.timeStamp-drag.t); drag.s+=Math.abs(dx)+Math.abs(dy); drag.x=e.clientX; drag.y=e.clientY; drag.t=e.timeStamp; if(drag.s<5) return; var k=3.4/box._w; st.yaw+=dx*k; vy=vy*.5+.5*dx*k/dt; if(e.pointerType==="mouse") st.pit=Math.max(-.10,Math.min(.55,st.pit+dy*.0022)); o.gerak(); });
-  function lepas(e){ if(!drag||e.pointerId!==drag.id) return; if(e.timeStamp-drag.t>70) vy=0; var d=drag, a; drag=null; box.classList.remove("pegang"); o.gerak();
-    /* a tap on the truck chooses the part it landed on */
-    if(e.type==="pointerup" && d.s<5 && e.timeStamp-d.t0<450 && ob && ob.dua && o.ketuk){ a=o.cv.getBoundingClientRect(); a=P.bagian(ob,e.clientX-a.left,e.clientY-a.top); if(a>=0) o.ketuk(a); } }
+  /* it can be turned by hand, and swings back by itself once it is let go: there is no wrong place to leave it in */
+  box.addEventListener("pointerdown",function(e){ if(e.button||!ob) return; drag={x:e.clientX,y:e.clientY,t:e.timeStamp,t0:e.timeStamp,s:0,id:e.pointerId}; pulang=false; v=vp=0; try{ box.setPointerCapture(e.pointerId); }catch(x){} box.classList.add("pegang"); if(an){ an=null; st.d=st.nod=0; if(o.sampai) o.sampai(); } });
+  box.addEventListener("pointermove",function(e){ if(!drag||e.pointerId!==drag.id) return; var dx=e.clientX-drag.x, dy=e.clientY-drag.y, dt=Math.max(1,e.timeStamp-drag.t); if(drag.s<5 && drag.s+Math.abs(dx)+Math.abs(dy)>=5 && o.putar) o.putar(true); drag.s+=Math.abs(dx)+Math.abs(dy); drag.x=e.clientX; drag.y=e.clientY; drag.t=e.timeStamp; if(drag.s<5) return; var k=3.4/box._u; st.yaw+=dx*k; v=v*.5+.5*dx*k/dt; if(e.pointerType==="mouse") st.pit=Math.max(-.10,Math.min(.55,st.pit+dy*.0022)); o.gerak(); });
+  function lepas(e){ if(!drag||e.pointerId!==drag.id) return; if(e.timeStamp-drag.t>70) v=0; v=Math.max(-.012,Math.min(.012,v)); var d=drag, a; drag=null; box.classList.remove("pegang"); pulang=d.s>=5; o.gerak();
+    if(e.type==="pointerup" && d.s<5 && e.timeStamp-d.t0<450 && o.ketuk){ a=o.cv.getBoundingClientRect(); a=P.bagian(ob,e.clientX-a.left,e.clientY-a.top); if(a>=0) o.ketuk(a); } }
   box.addEventListener("pointerup",lepas); box.addEventListener("pointercancel",lepas);
   if(!calm && matchMedia("(hover:hover)").matches) o.stage.addEventListener("pointermove",function(e){ if(e.pointerType!=="mouse") return; kx=(e.clientX/innerWidth-.5)*1.5; ky=(e.clientY/innerHeight-.5)*1.1; o.gerak(); });
   o.cv.addEventListener("webglcontextlost",function(e){ e.preventDefault(); hilang=true; if(o.gagal) o.gagal(); });
-  P.size();
+  function ukur(){ P.size(); box._u=Math.min(box._w,box._h*1.62); }
+  ukur();
   return {
-    benda:masuk, sedia:buat, st:st, ukur:function(){ P.size(); o.gerak(); },
-    /* a coat: a = the studio, c = the paint on each of the two parts, f = how each is finished */
+    st:st, ukur:function(){ ukur(); o.gerak(); }, lebar:function(){ return ob ? Math.min(box._w/ob.bw,box._h/ob.bh)*ob.bw : 0; },   /* how wide it stands there: a tall load makes the whole smaller */
+    /* a coat: a = the studio, c = the paint on cab and box, f = how each is finished */
     warna:function(k){ st.a=k.a; st.c=k.c; st.f=k.f; st.wave=null; },
     banjir:function(k0,k,w){ st.a0=k0.a; st.c0=k0.c; st.f0=k0.f; st.a=k.a; st.c=k.c; st.f=k.f; st.wave=w; },
     kedip:function(b){ if(calm) return; st.h[b]=1; st.h[1-b]=0; o.gerak(); },
     salju:function(v){ snow=v; o.gerak(); }, redup:function(v){ st.light=v; o.gerak(); },
     gerak:function(t){
-      if(hilang) return false; var raw=t-(lama||t), dt=Math.min(50,raw), busy=false; lama=t;
+      if(hilang) return false; var raw=t-(lama||t), dt=Math.min(50,raw), busy=false, i, n, h, y; lama=t;
       if(an){ an(t); busy=true; }
-      if(!drag && Math.abs(vy)>.00002){ st.yaw+=vy*dt; vy*=Math.pow(.9955,dt); busy=true; }
+      if(pulang){ y=Math.round(st.yaw/(2*PI))*2*PI; n=Math.max(1,Math.ceil(dt/8)); h=dt/n;
+        for(i=0;i<n;i++){ v-=(2.4e-5*(st.yaw-y)+.0083*v)*h; st.yaw+=v*h; vp-=(2.4e-5*st.pit+.0095*vp)*h; st.pit+=vp*h; }
+        if(Math.abs(st.yaw-y)+Math.abs(st.pit)<.003 && Math.abs(v)<.00002){ st.yaw=st.pit=v=vp=0; pulang=false; if(o.putar) o.putar(false); } busy=true; }
       var a=kx-st.kx, b=ky-st.ky; if(Math.abs(a)+Math.abs(b)>.003){ st.kx+=a*Math.min(1,dt*.006); st.ky+=b*Math.min(1,dt*.006); busy=true; }
       if(Math.abs(snow-st.snow)>.002){ st.snow+=(snow-st.snow)*Math.min(1,dt*(calm?1:.0009)); busy=true; }
       if(st.h[0]+st.h[1]>0){ st.h[0]=Math.max(0,st.h[0]-dt/620); st.h[1]=Math.max(0,st.h[1]-dt/620); busy=true; }
-      var c=st.c, f=st.f; if(beku){ st.c=beku.c; st.f=beku.f; } P.draw(ob); st.c=c; st.f=f;
+      P.draw(ob);
       /* a weak graphics card: fewer pixels rather than fewer frames, and when even that crawls, the still */
       if(busy && raw>34){ if(raw>400) macet++; if((++lambat>(raw>90?2:7) || macet>1) && st.q>.45){ st.q=raw>90?.4:st.q*.72; lambat=macet=0; } else if(st.q<.45 && raw>75 && (lambat>9 || macet>1)){ hilang=true; if(o.gagal) o.gagal(); return false; } } else{ macet=0; if(lambat>0) lambat-=.5; }
       if(!busy) lama=0; return busy;
     }
   };
 }
-if(typeof document==="undefined") onmessage=function(e){ var o=bentuk(e.data[0],e.data[1],e.data[2]); postMessage({k:e.data[0],o:o},[o.v.buffer,o.i.buffer,o.t.buffer]); };
+if(typeof document==="undefined") onmessage=function(e){ var o=bentuk("truk",e.data[0],e.data[1]); postMessage(o,[o.v.buffer,o.i.buffer,o.t.buffer]); };
 else window.giTiga=giTiga;
 })();
