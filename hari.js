@@ -7,10 +7,11 @@
    To see any of them on any day:   gampang-ingat.com/?hari=natal   (names: the keys of DAY)
    To see the plain page:           gampang-ingat.com/?hari=biasa
 
-   The greeting takes the headline's place, the day hangs from the top of the stage, and the
-   truck carries it (tiga.js, muatan). House rules: Jumat Agung is remembered, not
-   celebrated; Nyepi is dark and nothing moves; no people, no Garuda. Everything that moves
-   stops with one button, and never starts for a visitor whose device asks for reduced motion. */
+   The greeting takes the headline's place, the wall behind the fan is painted in the day's own
+   colour, and the day hangs from the top between the two. House rules: Jumat Agung is
+   remembered, not celebrated; Nyepi is dark and nothing moves; no people, no Garuda. Everything
+   that moves stops with one button, and never starts for a visitor whose device asks for reduced
+   motion. */
 (function(){
 "use strict";
 var R=document.documentElement, id=R.getAttribute("data-hari"), st=document.getElementById("st"), h1=document.getElementById("hl"),
@@ -24,9 +25,11 @@ function num(s){ return String(s).replace(/\{(\w)\}/g, function(_,k){ return N[k
 
 /* t: the greeting in id, en, zh, tw, ja ("|" breaks the line on a phone). s: the small line
    over it, Indonesian first, then the one every other language gets. o: what hangs from the
-   top — [picture, side, inset in % of the width, drop under the headline in svh, width on a
-   screen of 1366 by 860, colour]; m: the same on a phone — [picture, inset from the right in %, how far up beside
-   the last line, width, colour]; p: set smaller there by that much, to make the room. fx: what the air does. w: something on the wall itself. */
+   top — [picture, side, inset in %, drop, width on a screen of 1366 by 860, colour]: L hangs
+   between the greeting and the fan, R over the fan's far end, where there is room for one; m: the
+   same on a phone — [picture, inset from the right in %, how far up beside the last line, width,
+   colour]; p: set smaller there by that much, to make the room. fx: what the air does. w: something
+   on the wall itself. */
 var DAY={
  natal:{t:["Selamat|Natal","Merry|Christmas","圣诞|快乐","聖誕|快樂","メリー|クリスマス"],fx:"salju",o:[["bola","L",4,1.5,80,"#A61917"],["bintang","L",13.5,7,50,"#FCCC14"],["bola","R",4.4,8.5,88,"#B8862E"],["bola","R",13.6,2,60,"#E21813"],["bintang","R",20.8,8,44,"#FCCC14"]],m:[["bola",3.5,-.40,54,"#A61917"],["bintang",20,-.74,30,"#FCCC14"]]},
  tahunbaru:{t:["Selamat|Tahun Baru","Happy|New Year","新年|快乐","新年|快樂","謹賀|新年"],s:["{Y}","{Y}"],fx:"kembang",o:[]},
@@ -60,10 +63,10 @@ var STOP=["Hentikan animasi","Stop the animation","停止动画","停止動畫",
 
 /* ---------- styles ---------- */
 var css=document.createElement("style"); css.textContent=
-'.hb-ok .hl{animation:none}.st.hb{--hw:var(--hwp)}@media(min-width:980px){.st.hb{--hw:var(--hwd)}}'+
-'.hb-t{position:relative}.hb-t small{display:block;font-size:clamp(16px,1.45vw,21px);font-weight:600;letter-spacing:-.012em;line-height:1.2;word-spacing:.05em;padding-bottom:.35em}.hb-t.satu span{display:inline-block!important}'+
-'.h1k{font-size:21px;font-weight:640;letter-spacing:-.036em;line-height:1.08;margin-bottom:9px;text-wrap:balance}.h1k:lang(zh),.h1k:lang(ja){letter-spacing:0;word-spacing:-.24em;line-height:1.25}.h1k span{white-space:nowrap}'+
-'.st.hb .obj{margin-top:calc(var(--hs)*-.34)}@media(min-width:980px){.hb-t small{text-align:center}.st.hb .obj{margin-top:calc(var(--hs)*-.14)}}'+
+'.hb-ok .hl{animation:none}.st.hb{--hw:var(--hwp)}'+
+'.hb-t{position:relative}.hb-t small{display:block;font-size:clamp(17px,1.5vw,23px);font-stretch:84%;font-weight:650;letter-spacing:0;line-height:1.2;text-transform:none;word-spacing:.05em;padding-bottom:.5em}'+
+'.h1k{font-size:clamp(24px,2vw,30px);line-height:1;margin-bottom:10px;text-wrap:balance}.h1k span{white-space:nowrap}.h1k:lang(zh),.h1k:lang(ja){word-spacing:-.24em;font-weight:700}'+
+'@media(min-width:980px){.st.hb .obj{height:'+(day.o && day.o.length || day.fx==="kembang" ? 'min(74svh,42.5vw,840px)' : 'min(78svh,43.2vw,850px)')+'}}'+
 '.st>.hb-w,.st>.hb-o{position:absolute;z-index:1;pointer-events:none}.hb-w{inset:0}'+
 '.hb-o{top:0;transform-origin:50% 0}.hb-o>i{position:absolute;left:50%;top:0;height:100%;width:1.4px;margin-left:-.7px;background:linear-gradient(transparent 62px,color-mix(in srgb,var(--on) 50%,transparent) 150px)}.hb-o .a3{position:absolute;left:0;top:calc(100% - 2px);width:100%}.hb-o .a3:not([style*="--k"])::before{content:none}'+
 '.hb-gerak .hb-o{animation:ayun 5.2s ease-in-out infinite alternate}@keyframes ayun{from{transform:rotate(-1.6deg)}to{transform:rotate(1.6deg)}}'+
@@ -82,15 +85,12 @@ function rnd(a,b){ return a+Math.random()*(b-a); }
 var tx=el("p","hl hb-t"), stop=null, lang="id", sta=st.querySelector(".st-a");
 st.insertBefore(tx,h1); sta.insertBefore(h1,sta.firstChild); h1.className="h1k"; st.classList.add("hb"); R.classList.add("hb-ok");
 function say(l){
-  lang=l; var i=Math.max(0,L.indexOf(l)), b, w=[], n=0, big=0, sp;
+  lang=l; var i=Math.max(0,L.indexOf(l)), b, big=0;
   tx.lang={zh:"zh-Hans",tw:"zh-Hant"}[l]||l;
   tx.innerHTML=(day.s ? "<small>"+num(day.s[i?1:0])+"</small>" : "")+day.t[i].split("|").map(function(x){ return "<span>"+x+"</span>"; }).join(" ");
-  /* how wide it is, in its own ems: the stylesheet does the rest */
-  tx.style.fontSize="100px"; tx.classList.add("satu"); [].forEach.call(tx.querySelectorAll("span"),function(s){ b=s.getBoundingClientRect().width/100; w.push(b); n+=b; big=Math.max(big,b); });
-  sp=i>1?.02:.16; n+=(w.length-1)*sp; tx.style.fontSize=""; var satu=innerWidth>=980 || n<4.5 || innerHeight<=500 && innerWidth>innerHeight; tx.classList.toggle("satu", satu);
-  st.style.setProperty("--hwd",(n+.12).toFixed(2)); st.style.setProperty("--hwp",((satu?n:big*(day.p||1))+.06).toFixed(2));
-  /* and on a phone how tall, so that the first screen still ends under the tins */
-  if(innerWidth<980){ b=getComputedStyle(tx); st.style.setProperty("--hlh",(tx.offsetHeight-parseFloat(b.paddingTop)-parseFloat(b.fontSize)*.34).toFixed(0)+"px"); }
+  /* how wide its widest line is, in its own ems: the stylesheet does the rest */
+  tx.style.fontSize="100px"; [].forEach.call(tx.querySelectorAll("span"),function(s){ s.style.display="inline-block"; b=s.getBoundingClientRect().width/100; s.style.display=""; big=Math.max(big,b); });
+  tx.style.fontSize=""; st.style.setProperty("--hwp",Math.max(i>1 ? 3.7 : 0,big*(innerWidth<980 && day.p || 1)+.06).toFixed(2));   /* four square characters would fill the whole screen */
   gantung(); if(stop) label(); if(caps) caps(1); settle();
 }
 /* measured once things have settled: a new language, a font, a turned phone, the entrance over */
@@ -109,15 +109,16 @@ function hang(n,sisi,inset,top,w,k,d){
   o.innerHTML='<i></i><span class="a3" style="--ar:'+p[0]+'/'+p[1]+(p[2]?';--k:'+k+';--m:url(/art/o-'+n+'-m.webp)':'')+'"><picture><source type="image/avif" srcset="/art/o-'+n+'.avif"><img src="/art/o-'+n+'.webp" alt="" width="'+p[0]+'" height="'+p[1]+'"></picture></span>';
   st.insertBefore(o, tx);
 }
-/* on a phone: beside the last line of the greeting where that leaves room, under it where it does not */
+/* on a phone: beside the last line of the greeting where that leaves room, else not at all (the fan is under it) */
 function gantung(){
   if(innerWidth>=980 || !day.m) return;
-  var a=st.getBoundingClientRect(), s=tx.querySelectorAll("span"), rg=document.createRange(), z=(rg.selectNodeContents(s[s.length-1]),rg.getBoundingClientRect()), b=tx.getBoundingClientRect(), all=st.querySelectorAll(".hb-o"), i, m, e;
+  var a=st.getBoundingClientRect(), s=tx.querySelectorAll("span"), rg=document.createRange(), z=(rg.selectNodeContents(s[s.length-1]),rg.getBoundingClientRect()), all=st.querySelectorAll(".hb-o"), i, m, e;
   for(i=0;i<all.length;i++){ m=day.m[i]; e=all[i]; if(!m) continue;
-    var muat=a.right-z.right-a.width*m[1]/100-m[3]>10; e.style.height=Math.round(muat ? z.top-a.top+z.height*(1+m[2]) : b.bottom-a.top+i*14-2)+"px"; }
+    var muat=a.right-z.right-a.width*m[1]/100-m[3]>10; e.style.display=muat?"":"none"; e.style.height=Math.round(z.top-a.top+z.height*(1+m[2]))+"px"; }
 }
 if(innerWidth<980) (day.m||[]).forEach(function(o,i){ hang(o[0],"R",o[1],"0px",o[3]+"px",o[4],i); });
-else (day.o||[]).forEach(function(o,i){ hang(o[0],o[1],o[2],"calc(var(--nav) + var(--hs)*1.04 + "+(o[3]+1)+"svh)","clamp("+(o[4]*.62).toFixed(0)+"px,min("+(o[4]/13.66).toFixed(2)+"vw,"+(o[4]/8.6).toFixed(2)+"svh),"+(o[4]*1.4).toFixed(0)+"px)",o[5],i); });
+else (day.o||[]).forEach(function(o,i){ var L=o[1]==="L", dalam=o[2]>10; if(!L && dalam) return;      /* the fan is there */
+  hang(o[0],"L",L ? (44+(o[2]-4)*.72).toFixed(1) : 94.4,"calc(var(--nav) + "+(L && !dalam ? 3+o[3]*.8 : 0).toFixed(1)+"svh)","clamp("+(o[4]*.6).toFixed(0)+"px,min("+(o[4]*.9/13.66).toFixed(2)+"vw,"+(o[4]*.9/8.6).toFixed(2)+"svh),"+(o[4]*1.35).toFixed(0)+"px)",o[5],i); });
 
 /* ---------- on the wall ---------- behind everything, under the light */
 var latar=el("div","hb-w"); latar.setAttribute("aria-hidden","true"); st.insertBefore(latar, st.querySelector(".st-g"));
@@ -133,7 +134,7 @@ else if(day.w){
 if(id==="nyepi"){ try{ if(!localStorage.getItem("gi-theme")) R.setAttribute("data-theme","dark"); }catch(e){} }
 
 /* ---------- the air ---------- one canvas over the whole page */
-var cv=null, g=null, W=0, H=0, D=1, P=[], raf=0, last=0, sy=scrollY, wind=0, hero=true, step=null, diam=false, KEY="gi-diam", dalam=day.fx==="kembang", box=document.getElementById("obj"), lantai=0;   /* fireworks belong to the sky behind the car, the rest falls over the page */
+var cv=null, g=null, W=0, H=0, D=1, P=[], raf=0, last=0, sy=scrollY, wind=0, hero=true, step=null, diam=false, KEY="gi-diam", dalam=day.fx==="kembang", box=document.getElementById("obj"), lantai=0;   /* fireworks belong to the sky behind the fan, the rest falls over the page */
 var GOLD=["#B8862E","#F2C020","#FFE39A"], PET=["#FFFFFF","#FFF4E4","#F7D5DE"], MP=["#D8232A","#FFFFFF"], CAT=["#FCCC14","#C23E8E","#1467A0","#E8641E","#84BA28","#E21813","#FFFFFF"];
 function size(){ D=Math.min(1.5,devicePixelRatio||1); W=dalam?st.clientWidth:innerWidth; H=dalam?st.clientHeight:innerHeight; lantai=dalam?box.offsetTop+box.offsetHeight*.82:H; cv.width=W*D; cv.height=H*D; }
 function flake(){                         /* a soft, faintly cold flake, so it still reads on white paper */
@@ -156,7 +157,7 @@ var FX={
       for(i=0;i<n;i++){ a=i*2.39996; v=big*(dedalu?rnd(.5,1):i%4===0?rnd(.2,.5):rnd(.74,1.04)); P.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:0,m:dedalu?rnd(2,3):rnd(1.2,2),r:dedalu?1.3:rnd(1.3,2.3),g:dedalu?120:70,c:dedalu?"#FFD98A":i%4===0?c2:c,h:[]}); }
     }
     return {n:function(){ return 0; }, tick:function(t){
-      if(t<next || !hero || P.length>420) return; next=t+(t<16?rnd(.5,1.2):rnd(2,4.2)); P.push({u:1,x:rnd(W*.06,W*.94),y:lantai,y1:rnd(lantai*.16,lantai*.70),l:0,m:rnd(.55,.8),k:rnd(-26,26)});
+      if(t<next || !hero || P.length>420) return; next=t+(t<16?rnd(.5,1.2):rnd(2,4.2)); P.push({u:1,x:rnd(W*.06,W*.94),y:lantai,y1:W<980?rnd(lantai*.16,lantai*.70):rnd(lantai*.10,lantai*.36),l:0,m:rnd(.55,.8),k:rnd(-26,26)});
     }, draw:function(p,t,d){
       p.l+=d; var k=1-p.l/p.m, i; if(k<=0){ p.dead=1; if(p.u) buka(p.x+p.k,p.y1); return; }
       if(p.u){ var q=1-k*k, y=p.y+(p.y1-p.y)*q, e=1-Math.pow(Math.min(1,k+.12),2), y2=p.y+(p.y1-p.y)*Math.max(0,e); g.globalAlpha=.75; g.strokeStyle="#FFE7B0"; g.lineWidth=1.6; g.beginPath(); g.moveTo(p.x+p.k*q,y); g.lineTo(p.x+p.k*q*.96,y2); g.stroke(); return; }
@@ -193,10 +194,6 @@ if(!calm && day.fx && FX[day.fx]){
   cv=el("canvas",dalam?"hb-api":"hb-air",dalam?latar:document.body); cv.setAttribute("aria-hidden","true"); g=cv.getContext("2d"); size(); step=FX[day.fx]();
   if(!step){ cv.remove(); cv=null; }
 }
-
-/* ---------- the truck ---------- its cargo is built in; the weather on it is asked for here */
-window.giHari3=function(P){ if(id==="natal") P.salju(1); if(id==="nyepi") P.redup(.42); if(id==="agung") P.redup(.72); };
-if(window.giPanggung) window.giHari3(window.giPanggung);
 
 /* ---------- snow that settles ----------
    Christmas only. The greeting is drawn once into a hidden canvas, every edge with air

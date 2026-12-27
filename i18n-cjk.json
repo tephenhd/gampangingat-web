@@ -187,5 +187,15 @@
 "Warna untuk bak truk": {"zh": "卡车货厢用色", "tw": "卡車貨廂用色", "ja": "トラックの荷台用の色"},
 "Warna untuk mesin pabrik": {"zh": "工厂机械用色", "tw": "工廠機械用色", "ja": "工場の機械用の色"},
 "Warna untuk pagar dan besi": {"zh": "铁门与铁件用色", "tw": "鐵門與鐵件用色", "ja": "門扉・鉄部用の色"},
-"Warna untuk velg dan motor": {"zh": "轮圈与摩托车用色", "tw": "輪圈與機車用色", "ja": "ホイール・バイク用の色"}
+"Warna untuk velg dan motor": {"zh": "轮圈与摩托车用色", "tw": "輪圈與機車用色", "ja": "ホイール・バイク用の色"},
+"Cari": {"zh": "搜索", "tw": "搜尋", "ja": "検索"},
+"Kelompok warna": {"zh": "色系", "tw": "色系", "ja": "色のグループ"},
+"Kartu warna": {"zh": "色卡", "tw": "色卡", "ja": "カラーチャート"},
+"Cocok untuk": {"zh": "适合：", "tw": "適合：", "ja": "こんな方に："},
+"Misalnya biru tua": {"zh": "例如：深蓝", "tw": "例如：深藍", "ja": "例：濃い青"},
+"Ketuk warnanya untuk tanya harga.": {"zh": "点一下颜色，即可询价。", "tw": "點一下顏色，即可詢價。", "ja": "色をタップすると、価格を問い合わせできます。"},
+"Jenis cat": {"zh": "油漆种类", "tw": "油漆種類", "ja": "塗料の種類"},
+"Cat": {"zh": "油漆", "tw": "油漆", "ja": "塗料"},
+"Selain cat": {"zh": "配套用品", "tw": "配套用品", "ja": "塗料以外"},
+"toko cat dan bahan bangunan, toko besi, karoseri dan bengkel cat, kontraktor, bengkel bubut, serta penjual online.": {"zh": "油漆与建材店、五金店、货车车厢厂与喷漆作坊、承包商、机加工厂，以及线上卖家。", "tw": "油漆與建材店、五金行、貨車車廂廠與噴漆作坊、承包商、機械加工廠，以及線上賣家。", "ja": "塗料・建材店、金物店、トラック架装業者や塗装工場、施工業者、機械加工所、ネット販売の方。"}
 }
